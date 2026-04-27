@@ -107,14 +107,23 @@ class ProxyCommand(ClosingContextManager):
                 if self.timeout is not None:
                     elapsed = time.time() - start
                     if elapsed >= self.timeout:
+                        if buffer:
+                            break
                         raise socket.timeout()
                     select_timeout = self.timeout - elapsed
 
                 r, w, x = select([self.process.stdout], [], [], select_timeout)
                 if r and r[0] == self.process.stdout:
-                    buffer += os.read(
-                        self.process.stdout.fileno(), size - len(buffer)
-                    )
+                    try:
+                        buffer += os.read(
+                            self.process.stdout.fileno(), size - len(buffer)
+                        )
+                    except socket.timeout:
+                        if buffer:
+                            break
+                        raise
+                elif buffer:
+                    break
             return buffer
         except socket.timeout:
             raise  # socket.timeout is a subclass of IOError
