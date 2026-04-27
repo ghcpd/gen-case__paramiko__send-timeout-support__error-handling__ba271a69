@@ -117,6 +117,8 @@ class ProxyCommand(ClosingContextManager):
                     )
             return buffer
         except socket.timeout:
+            if buffer:
+                return buffer
             raise  # socket.timeout is a subclass of IOError
         except IOError as e:
             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
