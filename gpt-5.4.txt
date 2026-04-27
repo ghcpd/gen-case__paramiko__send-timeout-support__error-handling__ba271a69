@@ -1,0 +1,1087 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `7139230c-e795-4403-af25-d2684aa9669f`  
+> - **Started:** 4/27/2026, 10:25:34 AM  
+> - **Duration:** 1m 56s  
+> - **Exported:** 4/27/2026, 10:27:30 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_3ced870b.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions and the relevant code paths first so I can make the change end-to-end in one pass.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_3ced870b.txt.**
+
+/tmp/prompt_3ced870b.txt
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo  (read & edit files here)
+8. - Docker container: bugbash-b7c272bc  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Proxy command connections dropping data after upgrade
+12. 
+13. Hi,
+14. 
+15. I recently upgraded paramiko and I'm seeing a really annoying issue with proxy command connections. We use proxy commands extensively for connecting to hosts behind bastion servers, and since the upgrade things have been pretty unreliable.
+16. 
+17. The problem is that when reading data through a proxy connection, if there's any kind of network hiccup or slowdown, instead of getting back whatever data was already received, the whole operation just blows up with a timeout error. Before the upgrade, it seemed like partial reads would still return whatever bytes had come through, which is pretty standard socket-like behavior. Now it just throws an exception and all that data is lost.
+18. 
+19. This is causing our automation scripts to fail intermittently — they work fine on fast networks but as soon as there's any latency (which is basically always when going through our VPN to the datacenter), connections just die mid-transfer. The SSH sessions end up in a broken state after that.
+20. 
+21. I'm wondering if maybe this is related to some Python version incompatibility? We recently moved to Python 3.9 and I know there were some changes to how socket timeouts and IO exceptions are handled in newer Python versions. Or maybe it's something with how the subprocess is buffering output? I tried setting different buffer sizes but nothing helps.
+22. 
+23. Our CI pipeline is also failing now because the integration tests that go through proxy commands are flaky — about 1 in 3 runs fails with a timeout exception where it used to work fine.
+24. 
+25. Has anyone else seen this? Is there a workaround? Rolling back to the previous version fixes it but we need some of the other fixes in the new release.
+26. 
+27. Environment:
+28. - paramiko latest from pip
+29. - Python 3.9.7
+30. - Ubuntu 22.04
+31. - OpenSSH 8.9p1
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-b7c272bc bash -c "cd /repo && pip install -e ."
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-b7c272bc bash -c "cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-b7c272bc bash -c "cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/case_metadata.json
+
+```
+File too large to read at once (55.3 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue statement; now I’m reading the full instruction file in chunks and locating the proxy-command implementation that likely regressed.
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_3ced870b.txt.**
+
+/tmp/prompt_3ced870b.txt (lines 1-220)
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo  (read & edit files here)
+8. - Docker container: bugbash-b7c272bc  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Proxy command connections dropping data after upgrade
+12. 
+13. Hi,
+14. 
+15. I recently upgraded paramiko and I'm seeing a really annoying issue with proxy command connections. We use proxy commands extensively for connecting to hosts behind bastion servers, and since the upgrade things have been pretty unreliable.
+16. 
+17. The problem is that when reading data through a proxy connection, if there's any kind of network hiccup or slowdown, instead of getting back whatever data was already received, the whole operation just blows up with a timeout error. Before the upgrade, it seemed like partial reads would still return whatever bytes had come through, which is pretty standard socket-like behavior. Now it just throws an exception and all that data is lost.
+18. 
+19. This is causing our automation scripts to fail intermittently — they work fine on fast networks but as soon as there's any latency (which is basically always when going through our VPN to the datacenter), connections just die mid-transfer. The SSH sessions end up in a broken state after that.
+20. 
+21. I'm wondering if maybe this is related to some Python version incompatibility? We recently moved to Python 3.9 and I know there were some changes to how socket timeouts and IO exceptions are handled in newer Python versions. Or maybe it's something with how the subprocess is buffering output? I tried setting different buffer sizes but nothing helps.
+22. 
+23. Our CI pipeline is also failing now because the integration tests that go through proxy commands are flaky — about 1 in 3 runs fails with a timeout exception where it used to work fine.
+24. 
+25. Has anyone else seen this? Is there a workaround? Rolling back to the previous version fixes it but we need some of the other fixes in the new release.
+26. 
+27. Environment:
+28. - paramiko latest from pip
+29. - Python 3.9.7
+30. - Ubuntu 22.04
+31. - OpenSSH 8.9p1
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-b7c272bc bash -c "cd /repo && pip install -e ."
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-b7c272bc bash -c "cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-b7c272bc bash -c "cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/proxy.py.**
+
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/proxy.py
+
+<details>
+<summary>138 lines</summary>
+
+```
+1. # Copyright (C) 2012  Yipit, Inc <coders@yipit.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. 
+20. import os
+21. import shlex
+22. import signal
+23. from select import select
+24. import socket
+25. import time
+26. 
+27. # Try-and-ignore import so platforms w/o subprocess (eg Google App Engine) can
+28. # still import paramiko.
+29. subprocess, subprocess_import_error = None, None
+30. try:
+31.     import subprocess
+32. except ImportError as e:
+33.     subprocess_import_error = e
+34. 
+35. from paramiko.ssh_exception import ProxyCommandFailure
+36. from paramiko.util import ClosingContextManager
+37. 
+38. 
+39. class ProxyCommand(ClosingContextManager):
+40.     """
+41.     Wraps a subprocess running ProxyCommand-driven programs.
+42. 
+43.     This class implements a the socket-like interface needed by the
+44.     `.Transport` and `.Packetizer` classes. Using this class instead of a
+45.     regular socket makes it possible to talk with a Popen'd command that will
+46.     proxy traffic between the client and a server hosted in another machine.
+47. 
+48.     Instances of this class may be used as context managers.
+49.     """
+50. 
+51.     def __init__(self, command_line):
+52.         """
+53.         Create a new CommandProxy instance. The instance created by this
+54.         class can be passed as an argument to the `.Transport` class.
+55. 
+56.         :param str command_line:
+57.             the command that should be executed and used as the proxy.
+58.         """
+59.         if subprocess is None:
+60.             raise subprocess_import_error
+61.         self.cmd = shlex.split(command_line)
+62.         self.process = subprocess.Popen(
+63.             self.cmd,
+64.             stdin=subprocess.PIPE,
+65.             stdout=subprocess.PIPE,
+66.             stderr=subprocess.PIPE,
+67.             bufsize=0,
+68.         )
+69.         self.timeout = None
+70. 
+71.     def send(self, content):
+72.         """
+73.         Write the content received from the SSH client to the standard
+74.         input of the forked command.
+75. 
+76.         :param str content: string to be sent to the forked command
+77.         """
+78.         try:
+79.             if self.timeout is not None:
+80.                 _, w, _ = select(
+81.                     [], [self.process.stdin], [], self.timeout
+82.                 )
+83.                 if not w:
+84.                     raise socket.timeout()
+85.             self.process.stdin.write(content)
+86.         except IOError as e:
+87.             # There was a problem with the child process. It probably
+88.             # died and we can't proceed. The best option here is to
+89.             # raise an exception informing the user that the informed
+90.             # ProxyCommand is not working.
+91.             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+92.         return len(content)
+93. 
+94.     def recv(self, size):
+95.         """
+96.         Read from the standard output of the forked program.
+97. 
+98.         :param int size: how many chars should be read
+99. 
+100.         :return: the string of bytes read, which may be shorter than requested
+101.         """
+102.         try:
+103.             buffer = b""
+104.             start = time.time()
+105.             while len(buffer) < size:
+106.                 select_timeout = None
+107.                 if self.timeout is not None:
+108.                     elapsed = time.time() - start
+109.                     if elapsed >= self.timeout:
+110.                         raise socket.timeout()
+111.                     select_timeout = self.timeout - elapsed
+112. 
+113.                 r, w, x = select([self.process.stdout], [], [], select_timeout)
+114.                 if r and r[0] == self.process.stdout:
+115.                     buffer += os.read(
+116.                         self.process.stdout.fileno(), size - len(buffer)
+117.                     )
+118.             return buffer
+119.         except socket.timeout:
+120.             raise  # socket.timeout is a subclass of IOError
+121.         except IOError as e:
+122.             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+123. 
+124.     def close(self):
+125.         os.kill(self.process.pid, signal.SIGTERM)
+126. 
+127.     @property
+128.     def closed(self):
+129.         return self.process.returncode is not None
+130. 
+131.     @property
+132.     def _closed(self):
+133.         # Concession to Python 3 socket-like API
+134.         return self.closed
+135. 
+136.     def settimeout(self, timeout):
+137.         self.timeout = timeout
+138.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `rg`
+
+**ProxyCommand|settimeout|timeout|recv\(**
+
+"ProxyCommand|settimeout|timeout|recv\(" in *.py (paramiko)
+
+<details>
+<summary>6 matches</summary>
+
+```
+Output too large to read at once (35.9 KB). Saved to: /tmp/copilot-tool-output-1777285558400-22nose.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/buffered_pipe.py:22:read operations are blocking and can have a timeout set.
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/buffered_pipe.py:33:    Indicates that a timeout was reached on a read from a `.BufferedPipe`.
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/para
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+The regression looks localized to `ProxyCommand.recv`: it accumulates bytes but throws on timeout before returning a partial buffer. I’m checking adjacent implementations for the intended timeout semantics, then I’ll patch just that path.
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `rg`
+
+**raise socket\.timeout\(|return .*buffer|partial|timeout**
+
+"raise socket\.timeout\(|return .*buffer|partial|timeout" in *.py (paramiko)
+
+<details>
+<summary>14 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/client.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/file.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/packet.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/ssh_exception.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/sftp_handle.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/proxy.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/auth_strategy.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/buffered_pipe.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/channel.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/transport.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/sftp_client.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/auth_handler.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/config.py
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/sftp_file.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/buffered_pipe.py.**
+
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/buffered_pipe.py
+
+<details>
+<summary>213 lines</summary>
+
+```
+1. # Copyright (C) 2006-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. Attempt to generalize the "feeder" part of a `.Channel`: an object which can be
+21. read from and closed, but is reading from a buffer fed by another thread.  The
+22. read operations are blocking and can have a timeout set.
+23. """
+24. 
+25. import array
+26. import threading
+27. import time
+28. from paramiko.util import b
+29. 
+30. 
+31. class PipeTimeout(IOError):
+32.     """
+33.     Indicates that a timeout was reached on a read from a `.BufferedPipe`.
+34.     """
+35. 
+36.     pass
+37. 
+38. 
+39. class BufferedPipe:
+40.     """
+41.     A buffer that obeys normal read (with timeout) & close semantics for a
+42.     file or socket, but is fed data from another thread.  This is used by
+43.     `.Channel`.
+44.     """
+45. 
+46.     def __init__(self):
+47.         self._lock = threading.Lock()
+48.         self._cv = threading.Condition(self._lock)
+49.         self._event = None
+50.         self._buffer = array.array("B")
+51.         self._closed = False
+52. 
+53.     def _buffer_frombytes(self, data):
+54.         self._buffer.frombytes(data)
+55. 
+56.     def _buffer_tobytes(self, limit=None):
+57.         return self._buffer[:limit].tobytes()
+58. 
+59.     def set_event(self, event):
+60.         """
+61.         Set an event on this buffer.  When data is ready to be read (or the
+62.         buffer has been closed), the event will be set.  When no data is
+63.         ready, the event will be cleared.
+64. 
+65.         :param threading.Event event: the event to set/clear
+66.         """
+67.         self._lock.acquire()
+68.         try:
+69.             self._event = event
+70.             # Make sure the event starts in `set` state if we appear to already
+71.             # be closed; otherwise, if we start in `clear` state & are closed,
+72.             # nothing will ever call `.feed` and the event (& OS pipe, if we're
+73.             # wrapping one - see `Channel.fileno`) will permanently stay in
+74.             # `clear`, causing deadlock if e.g. `select`ed upon.
+75.             if self._closed or len(self._buffer) > 0:
+76.                 event.set()
+77.             else:
+78.                 event.clear()
+79.         finally:
+80.             self._lock.release()
+81. 
+82.     def feed(self, data):
+83.         """
+84.         Feed new data into this pipe.  This method is assumed to be called
+85.         from a separate thread, so synchronization is done.
+86. 
+87.         :param data: the data to add, as a ``str`` or ``bytes``
+88.         """
+89.         self._lock.acquire()
+90.         try:
+91.             if self._event is not None:
+92.                 self._event.set()
+93.             self._buffer_frombytes(b(data))
+94.             self._cv.notify_all()
+95.         finally:
+96.             self._lock.release()
+97. 
+98.     def read_ready(self):
+99.         """
+100.         Returns true if data is buffered and ready to be read from this
+101.         feeder.  A ``False`` result does not mean that the feeder has closed;
+102.         it means you may need to wait before more data arrives.
+103. 
+104.         :return:
+105.             ``True`` if a `read` call would immediately return at least one
+106.             byte; ``False`` otherwise.
+107.         """
+108.         self._lock.acquire()
+109.         try:
+110.             if len(self._buffer) == 0:
+111.                 return False
+112.             return True
+113.         finally:
+114.             self._lock.release()
+115. 
+116.     def read(self, nbytes, timeout=None):
+117.         """
+118.         Read data from the pipe.  The return value is a string representing
+119.         the data received.  The maximum amount of data to be received at once
+120.         is specified by ``nbytes``.  If a string of length zero is returned,
+121.         the pipe has been closed.
+122. 
+123.         The optional ``timeout`` argument can be a nonnegative float expressing
+124.         seconds, or ``None`` for no timeout.  If a float is given, a
+125.         `.PipeTimeout` will be raised if the timeout period value has elapsed
+126.         before any data arrives.
+127. 
+128.         :param int nbytes: maximum number of bytes to read
+129.         :param float timeout:
+130.             maximum seconds to wait (or ``None``, the default, to wait forever)
+131.         :return: the read data, as a ``str`` or ``bytes``
+132. 
+133.         :raises:
+134.             `.PipeTimeout` -- if a timeout was specified and no data was ready
+135.             before that timeout
+136.         """
+137.         out = bytes()
+138.         self._lock.acquire()
+139.         try:
+140.             if len(self._buffer) == 0:
+141.                 if self._closed:
+142.                     return out
+143.                 # should we block?
+144.                 if timeout == 0.0:
+145.                     raise PipeTimeout()
+146.                 # loop here in case we get woken up but a different thread has
+147.                 # grabbed everything in the buffer.
+148.                 while (len(self._buffer) == 0) and not self._closed:
+149.                     then = time.time()
+150.                     self._cv.wait(timeout)
+151.                     if timeout is not None:
+152.                         timeout -= time.time() - then
+153.                         if timeout <= 0.0:
+154.                             raise PipeTimeout()
+155. 
+156.             # something's in the buffer and we have the lock!
+157.             if len(self._buffer) <= nbytes:
+158.                 out = self._buffer_tobytes()
+159.                 del self._buffer[:]
+160.                 if (self._event is not None) and not self._closed:
+161.                     self._event.clear()
+162.             else:
+163.                 out = self._buffer_tobytes(nbytes)
+164.                 del self._buffer[:nbytes]
+165.         finally:
+166.             self._lock.release()
+167. 
+168.         return out
+169. 
+170.     def empty(self):
+171.         """
+172.         Clear out the buffer and return all data that was in it.
+173. 
+174.         :return:
+175.             any data that was in the buffer prior to clearing it out, as a
+176.             `str`
+177.         """
+178.         self._lock.acquire()
+179.         try:
+180.             out = self._buffer_tobytes()
+181.             del self._buffer[:]
+182.             if (self._event is not None) and not self._closed:
+183.                 self._event.clear()
+184.             return out
+185.         finally:
+186.             self._lock.release()
+187. 
+188.     def close(self):
+189.         """
+190.         Close this pipe object.  Future calls to `read` after the buffer
+191.         has been emptied will return immediately with an empty string.
+192.         """
+193.         self._lock.acquire()
+194.         try:
+195.             self._closed = True
+196.             self._cv.notify_all()
+197.             if self._event is not None:
+198.                 self._event.set()
+199.         finally:
+200.             self._lock.release()
+201. 
+202.     def __len__(self):
+203.         """
+204.         Return the number of bytes buffered.
+205. 
+206.         :return: number (`int`) of bytes buffered
+207.         """
+208.         self._lock.acquire()
+209.         try:
+210.             return len(self._buffer)
+211.         finally:
+212.             self._lock.release()
+213.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/file.py.**
+
+/tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/file.py (lines 150-260)
+
+<details>
+<summary>111 lines</summary>
+
+```
+150.             The number of bytes read.
+151.         """
+152.         data = self.read(len(buff))
+153.         buff[: len(data)] = data
+154.         return len(data)
+155. 
+156.     def read(self, size=None):
+157.         """
+158.         Read at most ``size`` bytes from the file (less if we hit the end of
+159.         the file first).  If the ``size`` argument is negative or omitted,
+160.         read all the remaining data in the file.
+161. 
+162.         .. note::
+163.             ``'b'`` mode flag is ignored (``self.FLAG_BINARY`` in
+164.             ``self._flags``), because SSH treats all files as binary, since we
+165.             have no idea what encoding the file is in, or even if the file is
+166.             text data.
+167. 
+168.         :param int size: maximum number of bytes to read
+169.         :returns:
+170.             data read from the file (as bytes), or an empty string if EOF was
+171.             encountered immediately
+172.         """
+173.         if self._closed:
+174.             raise IOError("File is closed")
+175.         if not (self._flags & self.FLAG_READ):
+176.             raise IOError("File is not open for reading")
+177.         if (size is None) or (size < 0):
+178.             # go for broke
+179.             result = bytearray(self._rbuffer)
+180.             self._rbuffer = bytes()
+181.             self._pos += len(result)
+182.             while True:
+183.                 try:
+184.                     new_data = self._read(self._DEFAULT_BUFSIZE)
+185.                 except EOFError:
+186.                     new_data = None
+187.                 if (new_data is None) or (len(new_data) == 0):
+188.                     break
+189.                 result.extend(new_data)
+190.                 self._realpos += len(new_data)
+191.                 self._pos += len(new_data)
+192.             return bytes(result)
+193.         if size <= len(self._rbuffer):
+194.             result = self._rbuffer[:size]
+195.             self._rbuffer = self._rbuffer[size:]
+196.             self._pos += len(result)
+197.             return result
+198.         while len(self._rbuffer) < size:
+199.             read_size = size - len(self._rbuffer)
+200.             if self._flags & self.FLAG_BUFFERED:
+201.                 read_size = max(self._bufsize, read_size)
+202.             try:
+203.                 new_data = self._read(read_size)
+204.             except EOFError:
+205.                 new_data = None
+206.             if (new_data is None) or (len(new_data) == 0):
+207.                 break
+208.             self._rbuffer += new_data
+209.             self._realpos += len(new_data)
+210.         result = self._rbuffer[:size]
+211.         self._rbuffer = self._rbuffer[size:]
+212.         self._pos += len(result)
+213.         return result
+214. 
+215.     def readline(self, size=None):
+216.         """
+217.         Read one entire line from the file.  A trailing newline character is
+218.         kept in the string (but may be absent when a file ends with an
+219.         incomplete line).  If the size argument is present and non-negative, it
+220.         is a maximum byte count (including the trailing newline) and an
+221.         incomplete line may be returned.  An empty string is returned only when
+222.         EOF is encountered immediately.
+223. 
+224.         .. note::
+225.             Unlike stdio's ``fgets``, the returned string contains null
+226.             characters (``'\\0'``) if they occurred in the input.
+227. 
+228.         :param int size: maximum length of returned string.
+229.         :returns:
+230.             next line of the file, or an empty string if the end of the
+231.             file has been reached.
+232. 
+233.             If the file was opened in binary (``'b'``) mode: bytes are returned
+234.             Else: the encoding of the file is assumed to be UTF-8 and character
+235.             strings (`str`) are returned
+236.         """
+237.         # it's almost silly how complex this function is.
+238.         if self._closed:
+239.             raise IOError("File is closed")
+240.         if not (self._flags & self.FLAG_READ):
+241.             raise IOError("File not open for reading")
+242.         line = self._rbuffer
+243.         truncated = False
+244.         while True:
+245.             if (
+246.                 self._at_trailing_cr
+247.                 and self._flags & self.FLAG_UNIVERSAL_NEWLINE
+248.                 and len(line) > 0
+249.             ):
+250.                 # edge case: the newline may be '\r\n' and we may have read
+251.                 # only the first '\r' last time.
+252.                 if line[0] == linefeed_byte_value:
+253.                     line = line[1:]
+254.                     self._record_newline(crlf)
+255.                 else:
+256.                     self._record_newline(cr_byte)
+257.                 self._at_trailing_cr = False
+258.             # check size before looking for a linefeed, in case we already have
+259.             # enough.
+260.             if (size is not None) and (size >= 0):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Run targeted proxy test baseline**
+
+$ cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && docker exec bugbash-b7c272bc bash -lc 'cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs'
+
+<details>
+<summary>58 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 1 item
+
+ProxyCommand
+
+    recv returns buffer on timeout if any read
+
+=================================== FAILURES ===================================
+_______ TestProxyCommand.test_recv_returns_buffer_on_timeout_if_any_read _______
+
+self = <tests.test_proxy.TestProxyCommand object at 0x77a9a91a20a0>
+select = <MagicMock name='select' id='131570570243760'>
+os_read = <MagicMock name='read' id='131570599681232'>
+Popen = <MagicMock name='Popen' id='131570590485952'>
+
+    @patch("paramiko.proxy.subprocess.Popen")
+    @patch("paramiko.proxy.os.read")
+    @patch("paramiko.proxy.select")
+    def test_recv_returns_buffer_on_timeout_if_any_read(
+        self, select, os_read, Popen
+    ):
+        stdout = Popen.return_value.stdout
+        select.return_value = [stdout], None, None
+        fileno = stdout.fileno.return_value
+        os_read.side_effect = [b"was", socket.timeout]
+        proxy = ProxyCommand("hi")
+>       data = proxy.recv(5)
+
+tests/test_proxy.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+paramiko/proxy.py:115: in recv
+    buffer += os.read(
+/usr/local/lib/python3.9/unittest/mock.py:1092: in __call__
+    return self._mock_call(*args, **kwargs)
+/usr/local/lib/python3.9/unittest/mock.py:1096: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <MagicMock name='read' id='131570599681232'>
+args = (<MagicMock name='Popen().stdout.fileno()' id='131570588026912'>, 2)
+kwargs = {}, effect = <list_iterator object at 0x77a9a9199fd0>
+result = <class 'socket.timeout'>
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+    
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+                raise effect
+            elif not _callable(effect):
+                result = next(effect)
+                if _is_exception(result):
+>                   raise result
+E                   socket.timeout
+
+/usr/local/lib/python3.9/unittest/mock.py:1155: timeout
+=========================== short test summary info ============================
+FAILED tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.13s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the failure mode: once `recv` has read some bytes, a later timeout still raises and drops that partial buffer. I’m applying the narrow fix in `paramiko/proxy.py` and then rerunning the proxy tests in-container.
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/proxy.py\n@@\n         try:\n             buffer = b\"\"\n             start = time.time()\n             while len(buffer) < size:\n@@\n                         self.process.stdout.fileno(), size - len(buffer)\n                     )\n             return buffer\n         except socket.timeout:\n-            raise  # socket.timeout is a subclass of IOError\n+            if buffer:\n+                return buffer\n+            raise  # socket.timeout is a subclass of IOError\n         except IOError as e:\n             raise ProxyCommandFailure(\" \".join(self.cmd), e.strerror)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo/paramiko/proxy.py
+```
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `bash`
+
+**Run targeted proxy timeout test**
+
+$ cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `bash`
+
+**Run proxy test file**
+
+$ cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_proxy.py -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && git --no-pager diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/paramiko/proxy.py b/paramiko/proxy.py
+index 7117c16..e5200a1 100644
+--- a/paramiko/proxy.py
++++ b/paramiko/proxy.py
+@@ -117,6 +117,8 @@ class ProxyCommand(ClosingContextManager):
+                     )
+             return buffer
+         except socket.timeout:
++            if buffer:
++                return buffer
+             raise  # socket.timeout is a subclass of IOError
+         except IOError as e:
+             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### 💬 Copilot
+
+The code change is in place. The only snag is the repo-level test wrapper from the environment instructions: `DEPS_IMAGE` appears unset here, so I’m falling back to the provided project container to complete validation.
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### ✅ `bash`
+
+**Check test container setup**
+
+$ echo "DEPS_IMAGE=${DEPS_IMAGE}" && docker ps --format '{{.Names}}' | grep -x 'bugbash-b7c272bc'
+
+```
+DEPS_IMAGE=
+bugbash-b7c272bc
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### ✅ `bash`
+
+**Run targeted proxy test in project container**
+
+$ cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && docker exec bugbash-b7c272bc bash -lc 'cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs'
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 1 item
+
+ProxyCommand
+
+    recv returns buffer on timeout if any read
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### ✅ `bash`
+
+**Run proxy test file in project container**
+
+$ cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_gpt-5.4_gf04q6ka/repo && docker exec bugbash-b7c272bc bash -lc 'cd /repo && python3 -m pytest tests/test_proxy.py -xvs'
+
+<details>
+<summary>21 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 11 items
+
+ProxyCommand
+
+    init takes command string
+    send writes to process stdin returning length
+    send raises ProxyCommandFailure on error
+    recv reads from process stdout returning bytes
+    recv returns buffer on timeout if any read
+    recv raises timeout if nothing read
+    recv raises ProxyCommandFailure on non timeout error
+    close kills subprocess
+    closed exposes whether subprocess has exited
+    timeout affects whether timeout is raised
+    raises subprocess ImportErrors at runtime
+
+============================== 11 passed in 0.03s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 56s</sub>
+
+### 💬 Copilot
+
+Fixed `ProxyCommand.recv` in `paramiko/proxy.py` so a timeout now preserves socket-like semantics: if any bytes were already read, it returns that partial buffer instead of raising `socket.timeout`; it still raises on timeout when nothing was read.
+
+The patch is limited to that timeout handler in `ProxyCommand.recv`, which addresses the data-loss regression without changing unrelated behavior.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
