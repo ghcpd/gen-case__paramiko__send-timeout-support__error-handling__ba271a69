@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: paramiko/paramiko
+- Local repo: /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_goldeneye_so9qup6d/repo  (read & edit files here)
+- Docker container: bugbash-e03b89c5  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Proxy command connections dropping data after upgrade
+
+Hi,
+
+I recently upgraded paramiko and I'm seeing a really annoying issue with proxy command connections. We use proxy commands extensively for connecting to hosts behind bastion servers, and since the upgrade things have been pretty unreliable.
+
+The problem is that when reading data through a proxy connection, if there's any kind of network hiccup or slowdown, instead of getting back whatever data was already received, the whole operation just blows up with a timeout error. Before the upgrade, it seemed like partial reads would still return whatever bytes had come through, which is pretty standard socket-like behavior. Now it just throws an exception and all that data is lost.
+
+This is causing our automation scripts to fail intermittently — they work fine on fast networks but as soon as there's any latency (which is basically always when going through our VPN to the datacenter), connections just die mid-transfer. The SSH sessions end up in a broken state after that.
+
+I'm wondering if maybe this is related to some Python version incompatibility? We recently moved to Python 3.9 and I know there were some changes to how socket timeouts and IO exceptions are handled in newer Python versions. Or maybe it's something with how the subprocess is buffering output? I tried setting different buffer sizes but nothing helps.
+
+Our CI pipeline is also failing now because the integration tests that go through proxy commands are flaky — about 1 in 3 runs fails with a timeout exception where it used to work fine.
+
+Has anyone else seen this? Is there a workaround? Rolling back to the previous version fixes it but we need some of the other fixes in the new release.
+
+Environment:
+- paramiko latest from pip
+- Python 3.9.7
+- Ubuntu 22.04
+- OpenSSH 8.9p1
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e03b89c5 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_goldeneye_so9qup6d/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e03b89c5 bash -c "cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_goldeneye_so9qup6d/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_goldeneye_so9qup6d/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e03b89c5 bash -c "cd /repo && python3 -m pytest tests/test_proxy.py::TestProxyCommand::test_recv_returns_buffer_on_timeout_if_any_read -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__send-timeout-support__error-handling__ba271a69_goldeneye_so9qup6d/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
